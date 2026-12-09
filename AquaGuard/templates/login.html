@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | AquaGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-head">
+      <svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true">
+        <path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3z" fill="#38bdf8"/>
+        <path d="M11 20 a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1>AquaGuard</h1>
+      <p>{{ project.title }}</p>
+    </div>
+    <form method="post" class="login-form">
+      {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+      <label>Username<input name="username" autofocus required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <a class="btn" style="width:100%;text-align:center;margin-top:8px" href="{{ url_for('dashboard') }}">Continue as guest (view only)</a>
+    </form>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin-top:16px">Guests can view everything without signing in. Sign in is for the administrator only.</p>
+    <p class="login-foot">{{ project.course }}<br>{{ project.college }} &middot; {{ project.year }}</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: aquaguard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # ONE worker only: the simulation lives in memory inside that process
+    startCommand: gunicorn app:app --workers 1 --threads 8 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: AQUAGUARD_ADMIN_PASSWORD
+        sync: false          # Render asks you for this value at deploy time
+      - key: AQUAGUARD_SECRET
+        generateValue: true

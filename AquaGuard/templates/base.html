@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AquaGuard{% endblock %} | AquaGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <path d="M16 3 C16 3 6 14 6 20 a10 10 0 0 0 20 0 C26 14 16 3 16 3z" fill="#38bdf8"/>
+        <path d="M11 20 a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div><b>AquaGuard</b><small>Leak Detection System</small></div>
+    </div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if page=='dashboard' }}"><i>&#9632;</i> Live Dashboard</a>
+      <a href="{{ url_for('lab') }}" class="{{ 'active' if page=='lab' }}"><i>&#9881;</i> Simulation Lab</a>
+      <a href="{{ url_for('alerts_page') }}" class="{{ 'active' if page=='alerts' }}"><i>&#9888;</i> Alerts &amp; Notifications <span id="navBadge" class="badge hidden">0</span></a>
+      <a href="{{ url_for('evaluation_page') }}" class="{{ 'active' if page=='evaluation' }}"><i>&#10003;</i> Evaluation</a>
+      <a href="{{ url_for('about') }}" class="{{ 'active' if page=='about' }}"><i>&#9432;</i> About Project</a>
+    </nav>
+    <div class="side-foot">
+      <div class="who"><b>{{ full_name }}</b><span class="role {{ role }}">{{ 'Administrator' if role=='admin' else 'View only' }}</span></div>
+      {% if user == 'guest' %}<a class="logout" href="{{ url_for('login') }}">Administrator sign in</a>
+      {% else %}<a class="logout" href="{{ url_for('logout') }}">Sign out</a>{% endif %}
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="ttl">{% block heading %}{% endblock %}</div>
+      <div class="top-right">
+        <span class="pill" id="simClock" title="Simulated time of day">--:--</span>
+        <span class="pill" id="statusPill">connecting...</span>
+      </div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+    <footer class="foot">
+      {{ project.course }} &middot; {{ project.college }} &middot; {{ project.year }}
+    </footer>
+  </div>
+</div>
+<div id="toasts"></div>
+<script>window.APP_ROLE = "{{ role }}";</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

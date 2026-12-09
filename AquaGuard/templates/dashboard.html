@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Live Dashboard{% endblock %}
+{% block heading %}Live Monitoring Dashboard{% endblock %}
+{% block content %}
+<section class="kpis">
+  <div class="kpi"><span>Inlet flow</span><b id="kInlet">--</b><small>L/min</small></div>
+  <div class="kpi"><span>Outlet flow (sum of blocks)</span><b id="kOutlet">--</b><small>L/min</small></div>
+  <div class="kpi" id="kLossCard"><span>Unaccounted loss</span><b id="kLoss">--</b><small id="kLossPct">L/min</small></div>
+  <div class="kpi"><span>System status</span><b id="kStatus" class="small-b">--</b><small id="kOpen">0 open alerts</small></div>
+  <div class="kpi"><span>Water lost (leaks)</span><b id="kLost">--</b><small>litres so far</small></div>
+  <div class="kpi"><span>Est. water saved by auto shut-off</span><b id="kSaved">--</b><small>litres vs 30-min manual response</small></div>
+</section>
+
+<section class="grid g-map">
+  <div class="card">
+    <div class="card-h"><h3>Pipeline network &amp; sensor status</h3>
+      <div class="legend">
+        <span><i class="dot normal"></i>Normal</span><span><i class="dot suspect"></i>Checking</span>
+        <span><i class="dot leak"></i>Leak</span><span><i class="dot isolated"></i>Isolated</span>
+        <span><i class="dot verify"></i>Verifying</span>
+      </div>
+    </div>
+    <div id="map" class="map"></div>
+    <p class="hint">Each box is a flow sensor. The detector compares a sensor's reading with the sum of the sensors below it; a persistent difference marks the pipe section between them as leaking.</p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-h"><h3>Local indicator (LCD 16&times;2)</h3></div>
+      <div class="lcd"><div id="lcd1">                </div><div id="lcd2">                </div></div>
+      <p class="hint">Emulates the LCD driven by the ATmega328 in the hardware design.</p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Sensors &amp; valves</h3></div>
+      <div class="table-wrap short"><table class="tbl compact" id="sensorTable">
+        <thead><tr><th>Sensor</th><th>Location</th><th class="num">Flow</th><th class="num">Loss</th><th>Valve</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="card"><div class="card-h"><h3>Inlet vs outlet flow (L/min)</h3></div><canvas id="chartFlow" height="230"></canvas></div>
+  <div class="card"><div class="card-h"><h3>Leakage (inlet &minus; outlet) vs threshold (L/min)</h3></div><canvas id="chartLoss" height="230"></canvas></div>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <div class="card-h"><h3>Recent alerts</h3><a class="link" href="{{ url_for('alerts_page') }}">View all &rarr;</a></div>
+    <div class="table-wrap"><table class="tbl compact" id="recentAlerts">
+      <thead><tr><th>#</th><th>Time</th><th>Location</th><th>Severity</th><th class="num">Loss</th><th>Status</th></tr></thead>
+      <tbody><tr><td colspan="6" class="empty">No alerts yet.</td></tr></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>System event log</h3></div>
+    <ul class="events" id="eventLog"></ul>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

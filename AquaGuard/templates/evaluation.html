@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block heading %}Prototype Evaluation (Objective 4){% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-h"><h3>Automated experiment</h3></div>
+  <p>The evaluator runs hundreds of headless simulations. In every experiment a leak of a chosen size is started in a chosen pipe section at a random time of day, and the system is timed until it raises an alert for <b>that</b> section. A long leak-free run then counts false alarms.
+     It uses the thresholds currently set in the Simulation Lab.</p>
+  <div class="btn-row">
+    <label class="inline">Trials per cell
+      <input type="number" id="trials" min="2" max="25" value="10"></label>
+    <button class="btn primary admin-only" id="btnRun">Run evaluation</button>
+    <span id="evalStatus" class="muted"></span>
+  </div>
+</section>
+
+<div id="evalOut" class="hidden">
+  <section class="kpis k4">
+    <div class="kpi"><span>Experiments run</span><b id="eExp">--</b></div>
+    <div class="kpi"><span>Overall detection rate</span><b id="eRate">--</b></div>
+    <div class="kpi"><span>Mean detection delay</span><b id="eDelay">--</b><small>seconds</small></div>
+    <div class="kpi"><span>False alarms</span><b id="eFalse">--</b><small id="eFalseSub"></small></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card"><div class="card-h"><h3>Detection rate vs leak size (pipe sections)</h3></div>
+      <canvas id="chartRate" height="260"></canvas></div>
+    <div class="card"><div class="card-h"><h3>Mean detection delay (s)</h3></div>
+      <canvas id="chartDelay" height="260"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h3>Detection rate matrix (%)</h3><button class="btn sm" id="btnCsv">Download CSV</button></div>
+    <div class="table-wrap"><table class="tbl heat" id="heat"></table></div>
+    <p class="hint">Rows are the section where the leak was injected, columns the leak rate in L/min. Leaks smaller than the absolute threshold (1 L/min by default) are ignored by design, and at peak hours the relative threshold (6% of inflow) hides small leaks in high-flow sections, which is why detection of 1&ndash;2 L/min leaks is below 100% and slower: a real limitation of mass-balance detection. Lower the thresholds in the Simulation Lab to trade sensitivity against false alarms. Flat rows are the night-time continuous-flow test (clock fixed at 02:00).</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+{% endblock %}

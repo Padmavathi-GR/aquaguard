@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Alerts &amp; Notifications{% endblock %}
+{% block heading %}Alerts &amp; Notifications{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-h">
+    <h3>Leak alerts</h3>
+    <div class="btn-row">
+      <div class="seg" id="alertFilter">
+        <button data-f="all" class="on">All</button><button data-f="open">Open</button><button data-f="resolved">Resolved</button>
+      </div>
+      <a class="btn sm" href="{{ url_for('api_export', kind='alerts') }}">Export CSV</a>
+      <a class="btn sm" href="{{ url_for('api_export', kind='readings') }}">Export readings CSV</a>
+    </div>
+  </div>
+  <div class="table-wrap"><table class="tbl" id="alertTable">
+    <thead><tr><th>#</th><th>Detected</th><th>Sim time</th><th>Location</th><th>Type</th><th>Severity</th>
+      <th class="num">Peak loss (L/min)</th><th class="num">Delay (s)</th><th>Action taken</th><th>Status</th><th></th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section class="card">
+  <div class="card-h"><h3>Notifications sent <span class="muted">(simulated: estate manager and the residents concerned)</span></h3></div>
+  <div class="table-wrap"><table class="tbl" id="noteTable">
+    <thead><tr><th>Time</th><th>Channel</th><th>Recipient</th><th>Message</th><th>Alert</th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

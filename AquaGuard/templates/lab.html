@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Simulation Lab{% endblock %}
+{% block heading %}Simulation Lab &mdash; inject faults, tune thresholds{% endblock %}
+{% block content %}
+{% if role != 'admin' %}<div class="notice">You are viewing as a <b>guest / view-only</b> user, so the controls are disabled. Use <b>Administrator sign in</b> (bottom of the left menu) to inject leaks and change settings.</div>{% endif %}
+
+<section class="grid g-lab">
+  <div class="card">
+    <div class="card-h"><h3>Pipeline (simulation ground truth shown)</h3>
+      <div class="btn-row">
+        <button class="btn sm" id="btnPause">Pause</button>
+        <button class="btn sm" id="btnReset">Reset simulation</button>
+      </div>
+    </div>
+    <div id="map" class="map"></div>
+    <p class="hint"><span class="drop-key">&#128167;</span> marks a real leak injected by you. The detector does <b>not</b> see this &mdash; it has to find it from the sensor readings. Click a sensor box to select it as the leak location.</p>
+    <canvas id="chartLoss" height="170"></canvas>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-h"><h3>1. Ready-made scenarios</h3></div>
+      <div class="scenarios">
+        {% for key, sc in scenarios.items() %}
+        <button class="scenario admin-only" data-scn="{{ key }}"><b>{{ sc.title }}</b><span>{{ sc.desc }}</span></button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>2. Inject a custom leak</h3></div>
+      <label class="field">Leak location
+        <select id="leakNode" class="admin-only"></select></label>
+      <label class="field">Leak rate: <b id="leakRateV">3.0</b> L/min
+        <input type="range" id="leakRate" min="0.3" max="30" step="0.1" value="3" class="admin-only"></label>
+      <div class="btn-row">
+        <button class="btn primary admin-only" id="btnInject">Inject leak</button>
+        <button class="btn admin-only" id="btnFixAll">Repair all leaks</button>
+      </div>
+      <div id="leakList" class="chips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>3. Detector &amp; system settings</h3></div>
+      <div id="settingsForm"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>4. Valves (relay + motor)</h3></div>
+      <div id="valveList" class="valves"></div>
+      <p class="hint">Closing a valve cuts off everything downstream of it. Repairing a leak re-opens the valve the system closed automatically, and the detector then verifies the repair. Valves you close by hand stay closed until you open them.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Simulated time of day</h3></div>
+      <div class="btn-row">
+        <button class="btn sm admin-only" data-clock="2">02:00 night</button>
+        <button class="btn sm admin-only" data-clock="7">07:00 morning peak</button>
+        <button class="btn sm admin-only" data-clock="13">13:00 midday</button>
+        <button class="btn sm admin-only" data-clock="20">20:00 evening peak</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}About Project{% endblock %}
+{% block heading %}About the Project{% endblock %}
+{% block content %}
+<section class="card hero">
+  <p class="eyebrow">{{ project.university }}</p>
+  <h2>{{ project.title }}</h2>
+  <p class="muted">{{ project.course }}</p>
+  <div class="grid g3 about-meta">
+    <div><span>Submitted by</span>
+      <ul class="plain">{% for n, usn in project.team %}<li>{{ n }} <code>{{ usn }}</code></li>{% endfor %}</ul></div>
+    <div><span>Under the guidance of</span><p><b>{{ project.guide }}</b><br>{{ project.guide_role }}</p></div>
+    <div><span>Institution</span><p><b>{{ project.college }}</b><br>III Semester B.E., Computer Science &amp; Engineering<br>Academic year {{ project.year }}</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-h"><h3>Abstract</h3></div>
+  <p>Water shortage and undetected leakage in pipelines cause significant wastage of water. This problem is commonly experienced in hostels, institutions and residential buildings due to manual monitoring of water distribution systems. This project proposes a cost-effective IoT-based solution for detecting water leakage and reducing water wastage.</p>
+  <p>The system monitors water flow in the main pipeline and its connected branch pipelines. Flow sensors installed at selected points measure the flow rate, and a microcontroller compares the readings with predefined threshold levels. If the flow shows an unusual drop or exceeds the specified threshold difference for a certain period, a possible leakage is identified and an alert is generated. Data is sent to the cloud, where users monitor real-time readings on a dashboard or mobile application and concerned users receive notifications.</p>
+  <p class="muted"><b>This software</b> is a complete simulation of that system: virtual flow sensors, the threshold detector, an auto shut-off valve, a cloud database, a web dashboard and notifications &mdash; so the design can be demonstrated and evaluated without any hardware.</p>
+  <p class="kw"><b>Keywords:</b> IoT, Smart Water Management, Water Leakage Detection, Flow Sensors, Threshold-Based Detection, Anomaly Detection, Cloud Monitoring, Real-Time Alerts, Water Conservation.</p>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <div class="card-h"><h3>Objectives &rarr; where to see them in this software</h3></div>
+    <ol class="obj">
+      <li><b>Real-time monitoring and leak detection from inlet/outlet flow.</b> <span class="muted">Live Dashboard: inlet vs outlet chart and unaccounted-loss KPI.</span></li>
+      <li><b>Threshold-based detection for unusual variations.</b> <span class="muted">Simulation Lab &rarr; Detector settings (absolute and % threshold, confirmation samples).</span></li>
+      <li><b>Local LCD indication and remote cloud / mobile monitoring.</b> <span class="muted">LCD emulator, SQLite cloud store, notifications page, responsive layout for phones.</span></li>
+      <li><b>Analyse and evaluate the prototype.</b> <span class="muted">Evaluation page: detection rate, delay and false alarms.</span></li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Hardware design &rarr; software equivalent</h3></div>
+    <table class="tbl compact">
+      <thead><tr><th>In the hardware design</th><th>In this software</th></tr></thead>
+      <tbody>
+        <tr><td>Water-flow sensors (inlet and branches)</td><td>13 virtual sensors with noise (<code>engine.py</code>)</td></tr>
+        <tr><td>ATmega328 threshold comparison</td><td><code>Simulation._detect()</code></td></tr>
+        <tr><td>LCD display</td><td>LCD 16&times;2 emulator on the dashboard</td></tr>
+        <tr><td>Wi-Fi to cloud</td><td>REST API (Flask) &rarr; SQLite database</td></tr>
+        <tr><td>Dashboard / mobile app</td><td>Responsive web application</td></tr>
+        <tr><td>Relay + motor shut-off (future work)</td><td>Valve model with automatic shut-off</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-h"><h3>How the detection works</h3></div>
+  <div class="flow-diagram">
+    <div class="fd-box">Flow sensors<small>sampled every 0.25 s</small></div><div class="fd-arrow">&rarr;</div>
+    <div class="fd-box">Mass balance<small>loss = inflow &minus; &Sigma;outflows</small></div><div class="fd-arrow">&rarr;</div>
+    <div class="fd-box">Threshold check<small>loss &gt; max(abs, % of inflow)</small></div><div class="fd-arrow">&rarr;</div>
+    <div class="fd-box">Persistence<small>N samples in a row</small></div><div class="fd-arrow">&rarr;</div>
+    <div class="fd-box alert">Alert + localise<small>notify, close valve</small></div>
+  </div>
+  <ul class="bullets">
+    <li><b>Pipe leaks &amp; localisation.</b> Water entering a pipe section must equal the water leaving it. If a node's sensor reads noticeably more than the sum of the sensors below it, water is escaping in that section, which also tells maintenance <i>where</i> to look.</li>
+    <li><b>Persistence filter.</b> The mismatch must hold for several consecutive samples, which suppresses noise and one-off spikes (false alarms).</li>
+    <li><b>Internal flat leaks.</b> A flat has no sensor below it, so a continuous flow during the quiet night hours (01:00&ndash;04:30) is treated as a dripping tap or running toilet.</li>
+    <li><b>Auto shut-off.</b> A confirmed pipe leak closes the valve feeding that section. When the valve is re-opened after repair, the detector verifies that the leak is gone.</li>
+  </ul>
+  <p class="muted"><b>Limitations</b> (important for the viva): small leaks in high-flow sections are masked by sensor noise; the model ignores pipe transit time and pressure; real sensors need calibration; demand data and the sensor-noise level are synthetic assumptions. The "water saved" figure assumes a 30-minute manual response and is an estimate, not a measurement.</p>
+</section>
+
+<section class="card">
+  <div class="card-h"><h3>Sustainable Development Goals</h3></div>
+  <div class="grid g4 sdg">
+    <div class="sdg-c s6"><b>SDG 6</b>Clean Water and Sanitation<small>Principal goal: prevents wastage, efficient use of water.</small></div>
+    <div class="sdg-c s9"><b>SDG 9</b>Industry, Innovation and Infrastructure<small>IoT, sensing and cloud replace manual inspection.</small></div>
+    <div class="sdg-c s11"><b>SDG 11</b>Sustainable Cities and Communities<small>Affordable monitoring for housing, hostels and schools.</small></div>
+    <div class="sdg-c s12"><b>SDG 12</b>Responsible Consumption and Production<small>Automatic shut-off on abnormal flow.</small></div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <div class="card-h"><h3>Scope</h3></div>
+    <ul class="bullets">
+      <li>Residential buildings, hostels, schools, clinics and small institutions with one main pipe and several branches.</li>
+      <li>Parameter monitored: water flow rate at the inlet, branches and flats.</li>
+      <li>Modular design; additional sensors can be added later.</li>
+      <li>Future enhancement: relay and motor control for real automatic shut-off.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>References</h3></div>
+    <ol class="refs">
+      <li>R. Abdul Sikkandhar <i>et al.</i>, &ldquo;An IoT-enabled system for water conservation, quality detection, and leakage control system,&rdquo; <i>IJEETR</i>, vol. 8, no. 2, pp. 2251&ndash;2265, 2026.</li>
+      <li>M. R. Islam, S. Azam, B. Shanmugam and D. Mathur, &ldquo;A review on current technologies and future direction of water leakage detection in water distribution network,&rdquo; <i>IEEE Access</i>, vol. 10, pp. 107177&ndash;107201, 2022.</li>
+      <li>W. A. C. Fernando, R. M. H. N. Rajasinghe and S. M. H. M. Koswatta, &ldquo;IoT-based smart leak localisation and auto-shutoff system for real-time water loss prevention,&rdquo; <i>J. Innov. Sci. Eng. Technol.</i>, vol. 7, no. II, pp. 55&ndash;62, 2026.</li>
+    </ol>
+  </div>
+</section>
+{% endblock %}
